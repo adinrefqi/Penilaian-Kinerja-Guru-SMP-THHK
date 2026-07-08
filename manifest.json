@@ -1,0 +1,24 @@
+{
+  "name": "Sistem Penilaian Kinerja Guru SMP THHK",
+  "short_name": "PKG SMP THHK",
+  "description": "Aplikasi Penilaian Kinerja Guru oleh Kepala Sekolah di SMP Tunas Hidup Harapan Kita.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#4f46e5",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

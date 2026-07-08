@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Penilaian Kinerja Guru (PKG) | SMP TUNAS HIDUP HARAPAN KITA</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <link rel="stylesheet" type="text/css" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/style.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- PWA Manifest & Icons -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4f46e5">
+    <link rel="apple-touch-icon" href="icon.svg">
+</head>
+<body class="theme-light">
+    <!-- Login Overlay -->
+    <div id="login-overlay" class="login-overlay">
+        <!-- Animated mesh gradient orbs -->
+        <div class="login-mesh-orb"></div>
+        <div class="login-mesh-orb"></div>
+        <div class="login-mesh-orb"></div>
+
+        <div class="login-card">
+            <button type="button" id="login-theme-toggle" class="login-theme-toggle" title="Ubah Tema">
+                <i class="ph-bold ph-moon"></i>
+            </button>
+            <div class="login-header">
+                <div class="login-logo-wrapper">
+                    <img src="logo.jpg" alt="Logo SMP THHK">
+                </div>
+                <h3>SMP TUNAS HIDUP HARAPAN KITA</h3>
+                <p>Sistem Penilaian Kinerja Guru (PKG)</p>
+            </div>
+            <form id="login-form">
+                <div class="login-form-group">
+                    <label for="login-username">Username</label>
+                    <div class="login-input-wrapper">
+                        <i class="ph-bold ph-user input-icon"></i>
+                        <input type="text" id="login-username" placeholder="Masukkan username" required autocomplete="username">
+                    </div>
+                </div>
+                <div class="login-form-group" style="margin-bottom: 24px;">
+                    <label for="login-password">Password</label>
+                    <div class="login-input-wrapper">
+                        <i class="ph-bold ph-lock input-icon"></i>
+                        <input type="password" id="login-password" placeholder="Masukkan password" required autocomplete="current-password" style="padding-right: 44px;">
+                        <button type="button" id="toggle-login-password" class="password-toggle-btn">
+                            <i class="ph-bold ph-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="login-submit-btn">
+                    <i class="ph-bold ph-sign-in"></i> Masuk
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- App Layout -->
+    <div class="app-layout">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="app-sidebar">
+            <div class="sidebar-header">
+                <div class="logo-wrapper">
+                    <img src="logo.jpg" alt="Logo SMP THHK">
+                    <div class="logo-text">
+                        <h1>SMP Tunas Hidup Harapan Kita</h1>
+                        <span>Sistem Kinerja Guru</span>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="nav-item active" data-tab="dashboard">
+                        <a href="#dashboard">
+                            <i class="ph-fill ph-circles-four"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-tab="teachers">
+                        <a href="#teachers">
+                            <i class="ph-fill ph-users"></i>
+                            <span>Data Guru</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-tab="evaluation">
+                        <a href="#evaluation">
+                            <i class="ph-fill ph-clipboard-text"></i>
+                            <span>Penilaian Baru</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-tab="history">
+                        <a href="#history">
+                            <i class="ph-fill ph-clock-counter-clockwise"></i>
+                            <span>Riwayat & Laporan</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" data-tab="settings">
+                        <a href="#settings">
+                            <i class="ph-fill ph-gear-six"></i>
+                            <span>Pengaturan</span>
+                        </a>
+                    </li>
+                    <li class="sidebar-logout-btn" id="btn-logout-sidebar">
+                        <a href="#logout">
+                            <i class="ph-bold ph-sign-out"></i>
+                            <span>Keluar</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <!-- Sidebar Footer (Principal Profile Card) -->
+            <div class="sidebar-footer">
+                <div class="user-card">
+                    <div class="user-avatar">
+                        <i class="ph-bold ph-user-gear"></i>
+                    </div>
+                    <div class="user-info">
+                        <h4 id="sidebar-principal-name">Dr. H. Budi Santoso</h4>
+                        <span id="sidebar-principal-nip">NIP. 197508122002121003</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Content Area -->
+        <main class="app-content">
+            <!-- Topbar Header -->
+            <header class="content-header">
+                <div class="header-title">
+                    <button class="mobile-toggle-btn" id="mobile-sidebar-toggle">
+                        <i class="ph-bold ph-list"></i>
+                    </button>
+                    <h2 id="page-current-title">Dashboard</h2>
+                </div>
+                <div class="header-actions">
+                    <span class="current-date" id="header-date">Senin, 6 Juli 2026</span>
+                    <button class="theme-toggle-btn" id="theme-toggle" title="Ubah Tema">
+                        <i class="ph-bold ph-moon"></i>
+                    </button>
+                </div>
+            </header>
+            
+            <!-- Dynamic Content Panels Container -->
+            <div class="content-body">
+                
+                <!-- 1. DASHBOARD PANEL -->
+                <section id="panel-dashboard" class="content-panel active">
+                    <!-- Stats Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon icon-primary"><i class="ph-bold ph-users-three"></i></div>
+                            <div class="stat-data">
+                                <span class="stat-label">Total Guru</span>
+                                <h3 class="stat-val" id="stat-total-teachers">0</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon icon-success"><i class="ph-bold ph-check-square"></i></div>
+                            <div class="stat-data">
+                                <span class="stat-label">Guru Telah Dinilai</span>
+                                <h3 class="stat-val" id="stat-evaluated-teachers">0</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon icon-warning"><i class="ph-bold ph-clock"></i></div>
+                            <div class="stat-data">
+                                <span class="stat-label">Belum Dinilai</span>
+                                <h3 class="stat-val" id="stat-pending-teachers">0</h3>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon icon-info"><i class="ph-bold ph-chart-line-up"></i></div>
+                            <div class="stat-data">
+                                <span class="stat-label">Rata-rata Nilai</span>
+                                <h3 class="stat-val" id="stat-avg-score">0.0%</h3>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Charts & Performance Analysis -->
+                    <div class="dashboard-grid">
+                        <!-- Chart 1: Competency Summary -->
+                        <div class="card chart-card">
+                            <div class="card-header">
+                                <h3>Rerata Kinerja per Kompetensi</h3>
+                                <span class="card-subtitle">Perbandingan capaian dari 4 kompetensi guru</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container">
+                                    <canvas id="chart-competency"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Chart 2: Predicate Distribution -->
+                        <div class="card chart-card">
+                            <div class="card-header">
+                                <h3>Distribusi Predikat Kinerja</h3>
+                                <span class="card-subtitle">Persentase sebaran kategori hasil PKG</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container">
+                                    <canvas id="chart-predicate"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Activities and Action Banner -->
+                    <div class="dashboard-footer-grid">
+                        <div class="card table-card">
+                            <div class="card-header">
+                                <h3>Penilaian Terbaru</h3>
+                                <span class="card-subtitle">Tiga guru terakhir yang baru dinilai</span>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Nama Guru</th>
+                                                <th>Mata Pelajaran</th>
+                                                <th>Periode</th>
+                                                <th>Nilai Akhir</th>
+                                                <th>Predikat</th>
+                                                <th>Aksi</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="dashboard-recent-evals">
+                                            <tr>
+                                                <td colspan="6" class="text-center text-muted">Belum ada riwayat penilaian.</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="action-banner-card">
+                            <div class="banner-content">
+                                <h3>Mulai Penilaian Baru</h3>
+                                <p>Lakukan evaluasi kompetensi guru untuk semester berjalan berdasarkan 14 indikator PKG resmi.</p>
+                                <button class="btn btn-white-gradient" onclick="app.switchTab('evaluation')">
+                                    <i class="ph-bold ph-plus-circle"></i> Nilai Guru Sekarang
+                                </button>
+                            </div>
+                            <div class="banner-illustration">
+                                <i class="ph-thin ph-notebook"></i>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 2. DATA GURU PANEL -->
+                <section id="panel-teachers" class="content-panel">
+                    <div class="card">
+                        <div class="card-header flex-header">
+                            <div>
+                                <h3>Daftar Guru SMP Tunas Hidup Harapan Kita</h3>
+                                <span class="card-subtitle">Kelola informasi guru yang aktif mengajar di sekolah</span>
+                            </div>
+                            <button class="btn btn-primary" id="btn-add-teacher">
+                                <i class="ph-bold ph-user-plus"></i> Tambah Guru
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <!-- Filter & Search Controls -->
+                            <div class="filter-bar">
+                                <div class="search-input-wrapper">
+                                    <i class="ph-bold ph-magnifying-glass"></i>
+                                    <input type="text" id="teacher-search" placeholder="Cari guru berdasarkan nama atau NIP...">
+                                </div>
+                                <div class="filter-selects">
+                                    <select id="teacher-filter-status">
+                                        <option value="all">Semua Status</option>
+                                        <option value="PNS">Pegawai Negeri Sipil (PNS)</option>
+                                        <option value="GTY">Guru Tetap Yayasan (GTY)</option>
+                                        <option value="GTT">Guru Tidak Tetap (GTT)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <!-- Teachers Table -->
+                            <div class="table-responsive mt-6">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Nama Lengkap</th>
+                                            <th>NIP / NUPTK</th>
+                                            <th>Mata Pelajaran</th>
+                                            <th>Mengajar Kelas</th>
+                                            <th>Status</th>
+                                            <th>Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="teachers-table-body">
+                                        <tr>
+                                            <td colspan="6" class="text-center text-muted">Memuat data guru...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 3. FORM PENILAIAN PANEL -->
+                <section id="panel-evaluation" class="content-panel">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Form Penilaian Kinerja Guru (PKG)</h3>
+                            <span class="card-subtitle">Isi penilaian berdasarkan standar 14 kompetensi resmi</span>
+                        </div>
+                        
+                        <div class="card-body">
+                            <!-- Select Teacher & Period -->
+                            <div class="evaluation-setup-grid">
+                                <div class="form-group">
+                                    <label for="eval-teacher-id">Pilih Guru <span class="text-danger">*</span></label>
+                                    <select id="eval-teacher-id" class="form-control">
+                                        <option value="">-- Pilih Guru --</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="eval-year">Tahun Pelajaran <span class="text-danger">*</span></label>
+                                    <select id="eval-year" class="form-control">
+                                        <option value="2025/2026">2025/2026</option>
+                                        <option value="2026/2027" selected>2026/2027</option>
+                                        <option value="2027/2028">2027/2028</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="eval-semester">Semester <span class="text-danger">*</span></label>
+                                    <select id="eval-semester" class="form-control">
+                                        <option value="Ganjil" selected>Ganjil (1)</option>
+                                        <option value="Genap">Genap (2)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <!-- Wizard Steps -->
+                            <div class="wizard-steps-container mt-6">
+                                <div class="wizard-step active" data-step="1">
+                                    <span class="step-num">1</span>
+                                    <span class="step-text">Pedagogik</span>
+                                </div>
+                                <div class="wizard-step" data-step="2">
+                                    <span class="step-num">2</span>
+                                    <span class="step-text">Kepribadian</span>
+                                </div>
+                                <div class="wizard-step" data-step="3">
+                                    <span class="step-num">3</span>
+                                    <span class="step-text">Sosial</span>
+                                </div>
+                                <div class="wizard-step" data-step="4">
+                                    <span class="step-num">4</span>
+                                    <span class="step-text">Profesional</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Questionnaire Fields -->
+                            <form id="evaluation-form" class="evaluation-form-wrapper mt-6">
+                                
+                                <!-- STEP 1: PEDAGOGIK -->
+                                <div class="step-content active" id="step-1-content">
+                                    <h4 class="competency-heading">Kompetensi 1: Pedagogik (Bobot 30%)</h4>
+                                    <p class="competency-description">Mengukur kemampuan pengelolaan pembelajaran peserta didik mulai dari karakteristik, teori belajar, desain RPP, hingga asesmen hasil belajar.</p>
+                                    
+                                    <div class="question-list">
+                                        <!-- Indikator 1 -->
+                                        <div class="question-item">
+                                            <div class="question-header">
+                                                <span class="question-code">Pedagogik 1</span>
+                                                <h5>Mengenal karakteristik peserta didik secara mendalam.</h5>
+                                            </div>
+                                            <p class="question-hint">Guru mampu menganalisis latar belakang, gaya belajar, dan hambatan fisik/non-fisik siswa.</p>
+                                            <div class="rating-options">
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_pedagogik_1" value="1" required>
+                                                    <span class="rating-pill">1 (Kurang)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_pedagogik_1" value="2">
+                                                    <span class="rating-pill">2 (Cukup)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_pedagogik_1" value="3">
+                                                    <span class="rating-pill">3 (Baik)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_pedagogik_1" value="4">
+                                                    <span class="rating-pill">4 (Sangat Baik)</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <!-- Indikator 2 -->
+                                        <div class="question-item">
+                                            <div class="question-header">
+                                                <span class="question-code">Pedagogik 2</span>
+                                                <h5>Menguasai teori belajar dan prinsip-prinsip pembelajaran yang mendidik.</h5>
+                                            </div>
+                                            <p class="question-hint">Guru menerapkan berbagai metode pengajaran berbasis teori belajar modern yang sesuai materi.</p>
+                                            <div class="rating-options">
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_pedagogik_2" value="1" required>
+                                                    <span class="rating-pill">1 (Kurang)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_pedagogik_2" value="2">
+                                                    <span class="rating-pill">2 (Cukup)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_pedagogik_2" value="3">
+                                                    <span class="rating-pill">3 (Baik)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_pedagogik_2" value="4">
+                                                    <span class="rating-pill">4 (Sangat Baik)</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <!-- Indikator 3 -->
+                                        <div class="question-item">
+                                            <div class="question-header">
+                                                <span class="question-code">Pedagogik 3</span>
+                                                <h5>Pengembangan kurikulum dan rancangan pembelajaran (RPP/Modul Ajar).</h5>
+                                            </div>
+                                            <p class="question-hint">Guru menyusun alur tujuan pembelajaran, tujuan pembelajaran, dan instrumen asesmen yang sistematis.</p>
+                                            <div class="rating-options">
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_pedagogik_3" value="1" required>
+                                                    <span class="rating-pill">1 (Kurang)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_pedagogik_3" value="2">
+                                                    <span class="rating-pill">2 (Cukup)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_pedagogik_3" value="3">
+                                                    <span class="rating-pill">3 (Baik)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_pedagogik_3" value="4">
+                                                    <span class="rating-pill">4 (Sangat Baik)</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <!-- Indikator 4 -->
+                                        <div class="question-item">
+                                            <div class="question-header">
+                                                <span class="question-code">Pedagogik 4</span>
+                                                <h5>Menyelenggarakan pembelajaran yang mendidik dan interaktif.</h5>
+                                            </div>
+                                            <p class="question-hint">Penyampaian materi di kelas memicu interaksi aktif siswa, iklim kelas tertib dan kondusif.</p>
+                                            <div class="rating-options">
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_pedagogik_4" value="1" required>
+                                                    <span class="rating-pill">1 (Kurang)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_pedagogik_4" value="2">
+                                                    <span class="rating-pill">2 (Cukup)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_pedagogik_4" value="3">
+                                                    <span class="rating-pill">3 (Baik)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_pedagogik_4" value="4">
+                                                    <span class="rating-pill">4 (Sangat Baik)</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <!-- Indikator 5 -->
+                                        <div class="question-item">
+                                            <div class="question-header">
+                                                <span class="question-code">Pedagogik 5</span>
+                                                <h5>Memfasilitasi pengembangan potensi peserta didik.</h5>
+                                            </div>
+                                            <p class="question-hint">Menyalurkan potensi bakat akademik/non-akademik siswa serta memberi penanganan remedial/pengayaan.</p>
+                                            <div class="rating-options">
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_pedagogik_5" value="1" required>
+                                                    <span class="rating-pill">1 (Kurang)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_pedagogik_5" value="2">
+                                                    <span class="rating-pill">2 (Cukup)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_pedagogik_5" value="3">
+                                                    <span class="rating-pill">3 (Baik)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_pedagogik_5" value="4">
+                                                    <span class="rating-pill">4 (Sangat Baik)</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- STEP 2: KEPRIBADIAN -->
+                                <div class="step-content" id="step-2-content">
+                                    <h4 class="competency-heading">Kompetensi 2: Kepribadian (Bobot 25%)</h4>
+                                    <p class="competency-description">Mengukur integritas guru, kepribadian yang mantap, stabil, berwibawa, dan pantas menjadi panutan siswa.</p>
+                                    
+                                    <div class="question-list">
+                                        <!-- Indikator 1 -->
+                                        <div class="question-item">
+                                            <div class="question-header">
+                                                <span class="question-code">Kepribadian 1</span>
+                                                <h5>Bertindak sesuai norma hukum, sosial, agama, dan kebudayaan nasional.</h5>
+                                            </div>
+                                            <p class="question-hint">Menjunjung tinggi toleransi, menghargai keberagaman, dan menaati peraturan kedisiplinan sekolah.</p>
+                                            <div class="rating-options">
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_kepribadian_1" value="1">
+                                                    <span class="rating-pill">1 (Kurang)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_kepribadian_1" value="2">
+                                                    <span class="rating-pill">2 (Cukup)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_kepribadian_1" value="3">
+                                                    <span class="rating-pill">3 (Baik)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_kepribadian_1" value="4">
+                                                    <span class="rating-pill">4 (Sangat Baik)</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <!-- Indikator 2 -->
+                                        <div class="question-item">
+                                            <div class="question-header">
+                                                <span class="question-code">Kepribadian 2</span>
+                                                <h5>Menampilkan pribadi yang dewasa, arif, stabil, dan berwibawa.</h5>
+                                            </div>
+                                            <p class="question-hint">Kemampuan mengendalikan emosi, tenang saat menghadapi masalah, dan memiliki karisma pendidik.</p>
+                                            <div class="rating-options">
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_kepribadian_2" value="1">
+                                                    <span class="rating-pill">1 (Kurang)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_kepribadian_2" value="2">
+                                                    <span class="rating-pill">2 (Cukup)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_kepribadian_2" value="3">
+                                                    <span class="rating-pill">3 (Baik)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_kepribadian_2" value="4">
+                                                    <span class="rating-pill">4 (Sangat Baik)</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <!-- Indikator 3 -->
+                                        <div class="question-item">
+                                            <div class="question-header">
+                                                <span class="question-code">Kepribadian 3</span>
+                                                <h5>Memiliki etos kerja tinggi, tanggung jawab, dan rasa bangga menjadi guru.</h5>
+                                            </div>
+                                            <p class="question-hint">Hadir tepat waktu di kelas, berdedikasi dalam tugas tambahan, serta memotivasi diri untuk terus berkarya.</p>
+                                            <div class="rating-options">
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_kepribadian_3" value="1">
+                                                    <span class="rating-pill">1 (Kurang)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_kepribadian_3" value="2">
+                                                    <span class="rating-pill">2 (Cukup)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_kepribadian_3" value="3">
+                                                    <span class="rating-pill">3 (Baik)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_kepribadian_3" value="4">
+                                                    <span class="rating-pill">4 (Sangat Baik)</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- STEP 3: SOSIAL -->
+                                <div class="step-content" id="step-3-content">
+                                    <h4 class="competency-heading">Kompetensi 3: Sosial (Bobot 20%)</h4>
+                                    <p class="competency-description">Mengukur keterampilan berkomunikasi dan berinteraksi secara objektif, inklusif, santun, dan adaptif.</p>
+                                    
+                                    <div class="question-list">
+                                        <!-- Indikator 1 -->
+                                        <div class="question-item">
+                                            <div class="question-header">
+                                                <span class="question-code">Sosial 1</span>
+                                                <h5>Bersikap objektif, adil, serta tidak diskriminatif.</h5>
+                                            </div>
+                                            <p class="question-hint">Menilai hasil belajar tanpa memihak, memperlakukan semua siswa setara tanpa memandang latar belakang.</p>
+                                            <div class="rating-options">
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_sosial_1" value="1">
+                                                    <span class="rating-pill">1 (Kurang)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_sosial_1" value="2">
+                                                    <span class="rating-pill">2 (Cukup)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_sosial_1" value="3">
+                                                    <span class="rating-pill">3 (Baik)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_sosial_1" value="4">
+                                                    <span class="rating-pill">4 (Sangat Baik)</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <!-- Indikator 2 -->
+                                        <div class="question-item">
+                                            <div class="question-header">
+                                                <span class="question-code">Sosial 2</span>
+                                                <h5>Berkomunikasi secara efektif dengan rekan sejawat, wali murid, dan masyarakat.</h5>
+                                            </div>
+                                            <p class="question-hint">Aktif berpartisipasi dalam MGMP/rapat sekolah, komunikatif dalam melaporkan kemajuan belajar siswa ke orang tua.</p>
+                                            <div class="rating-options">
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_sosial_2" value="1">
+                                                    <span class="rating-pill">1 (Kurang)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_sosial_2" value="2">
+                                                    <span class="rating-pill">2 (Cukup)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_sosial_2" value="3">
+                                                    <span class="rating-pill">3 (Baik)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_sosial_2" value="4">
+                                                    <span class="rating-pill">4 (Sangat Baik)</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <!-- Indikator 3 -->
+                                        <div class="question-item">
+                                            <div class="question-header">
+                                                <span class="question-code">Sosial 3</span>
+                                                <h5>Beradaptasi di tempat bertugas untuk meningkatkan efektivitas kerja.</h5>
+                                            </div>
+                                            <p class="question-hint">Mampu menyesuaikan diri dengan lingkungan sekolah, budaya khas lokal Tunas Hidup Harapan Kita, dan mendukung visi sekolah.</p>
+                                            <div class="rating-options">
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_sosial_3" value="1">
+                                                    <span class="rating-pill">1 (Kurang)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_sosial_3" value="2">
+                                                    <span class="rating-pill">2 (Cukup)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_sosial_3" value="3">
+                                                    <span class="rating-pill">3 (Baik)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_sosial_3" value="4">
+                                                    <span class="rating-pill">4 (Sangat Baik)</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- STEP 4: PROFESIONAL -->
+                                <div class="step-content" id="step-4-content">
+                                    <h4 class="competency-heading">Kompetensi 4: Profesional (Bobot 25%)</h4>
+                                    <p class="competency-description">Mengukur penguasaan materi keilmuan pelajaran yang diampu serta pengembangan profesionalisme secara berkala.</p>
+                                    
+                                    <div class="question-list">
+                                        <!-- Indikator 1 -->
+                                        <div class="question-item">
+                                            <div class="question-header">
+                                                <span class="question-code">Profesional 1</span>
+                                                <h5>Menguasai materi, struktur, konsep, dan pola pikir keilmuan pendukung pelajaran.</h5>
+                                            </div>
+                                            <p class="question-hint">Menjelaskan materi ajar tanpa kekeliruan konsep, mampu menjawab pertanyaan sulit/kritis dari siswa dengan tepat.</p>
+                                            <div class="rating-options">
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_profesional_1" value="1">
+                                                    <span class="rating-pill">1 (Kurang)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_profesional_1" value="2">
+                                                    <span class="rating-pill">2 (Cukup)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_profesional_1" value="3">
+                                                    <span class="rating-pill">3 (Baik)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_profesional_1" value="4">
+                                                    <span class="rating-pill">4 (Sangat Baik)</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <!-- Indikator 2 -->
+                                        <div class="question-item">
+                                            <div class="question-header">
+                                                <span class="question-code">Profesional 2</span>
+                                                <h5>Melakukan tindakan reflektif demi peningkatan kualitas pembelajaran (PKB).</h5>
+                                            </div>
+                                            <p class="question-hint">Menulis Penelitian Tindakan Kelas (PTK), menulis modul sendiri, atau mengikuti seminar/workshop secara mandiri.</p>
+                                            <div class="rating-options">
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_profesional_2" value="1">
+                                                    <span class="rating-pill">1 (Kurang)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_profesional_2" value="2">
+                                                    <span class="rating-pill">2 (Cukup)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_profesional_2" value="3">
+                                                    <span class="rating-pill">3 (Baik)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_profesional_2" value="4">
+                                                    <span class="rating-pill">4 (Sangat Baik)</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <!-- Indikator 3 -->
+                                        <div class="question-item">
+                                            <div class="question-header">
+                                                <span class="question-code">Profesional 3</span>
+                                                <h5>Memanfaatkan TIK untuk berkomunikasi dan mengembangkan diri.</h5>
+                                            </div>
+                                            <p class="question-hint">Menggunakan portal pembelajaran/LMS, mengajar dengan presentasi digital, atau mengolah nilai secara digital.</p>
+                                            <div class="rating-options">
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_profesional_3" value="1">
+                                                    <span class="rating-pill">1 (Kurang)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_profesional_3" value="2">
+                                                    <span class="rating-pill">2 (Cukup)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_profesional_3" value="3">
+                                                    <span class="rating-pill">3 (Baik)</span>
+                                                </label>
+                                                <label class="rating-option">
+                                                    <input type="radio" name="q_profesional_3" value="4">
+                                                    <span class="rating-pill">4 (Sangat Baik)</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Navigation Buttons Inside Form -->
+                                <div class="form-navigation-buttons mt-6">
+                                    <button type="button" class="btn btn-secondary" id="btn-eval-prev" disabled>
+                                        <i class="ph-bold ph-arrow-left"></i> Sebelumnya
+                                    </button>
+                                    <button type="button" class="btn btn-primary" id="btn-eval-next">
+                                        Selanjutnya <i class="ph-bold ph-arrow-right"></i>
+                                    </button>
+                                    <button type="submit" class="btn btn-success d-none" id="btn-eval-submit">
+                                        <i class="ph-bold ph-floppy-disk"></i> Simpan Penilaian
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <!-- Sticky Summary Status Bar -->
+                    <div class="eval-sticky-status" id="eval-status-bar">
+                        <div class="sticky-status-content">
+                            <div class="progress-details">
+                                <span class="progress-label">Progres Kuesioner:</span>
+                                <strong id="sticky-progress-text">0 / 14 Indikator Terisi</strong>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill" id="sticky-progress-fill" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="score-projection">
+                                <span class="projection-label">Estimasi Hasil:</span>
+                                <h3 id="sticky-score-value">0%</h3>
+                                <span class="badge" id="sticky-predikat-badge">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 4. RIWAYAT & LAPORAN PANEL -->
+                <section id="panel-history" class="content-panel">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Riwayat Hasil Penilaian Kinerja Guru</h3>
+                            <span class="card-subtitle">Semua berkas hasil evaluasi guru yang telah tersimpan di sistem</span>
+                        </div>
+                        <div class="card-body">
+                            <!-- Filter Controls -->
+                            <div class="filter-bar">
+                                <div class="search-input-wrapper">
+                                    <i class="ph-bold ph-magnifying-glass"></i>
+                                    <input type="text" id="history-search" placeholder="Cari berdasarkan nama guru...">
+                                </div>
+                                <div class="filter-selects">
+                                    <select id="history-filter-period">
+                                        <option value="all">Semua Tahun Pelajaran</option>
+                                        <option value="2025/2026">2025/2026</option>
+                                        <option value="2026/2027">2026/2027</option>
+                                        <option value="2027/2028">2027/2028</option>
+                                    </select>
+                                    <select id="history-filter-predicate">
+                                        <option value="all">Semua Predikat</option>
+                                        <option value="Sangat Baik">Sangat Baik (A)</option>
+                                        <option value="Baik">Baik (B)</option>
+                                        <option value="Cukup">Cukup (C)</option>
+                                        <option value="Sedang">Sedang (D)</option>
+                                        <option value="Kurang">Kurang (E)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <!-- History Table -->
+                            <div class="table-responsive mt-6">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Nama Guru</th>
+                                            <th>Tahun Pelajaran</th>
+                                            <th>Semester</th>
+                                            <th>Skor PKG</th>
+                                            <th>Persentase</th>
+                                            <th>Predikat Kinerja</th>
+                                            <th>Tanggal Penilaian</th>
+                                            <th>Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="history-table-body">
+                                        <tr>
+                                            <td colspan="8" class="text-center text-muted">Belum ada riwayat penilaian.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 5. PENGATURAN PANEL -->
+                <section id="panel-settings" class="content-panel">
+                    <div class="settings-grid">
+                        
+                        <!-- Col 1: Profile Kepala Sekolah -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Profil Kepala Sekolah</h3>
+                                <span class="card-subtitle">Pengaturan identitas penilai untuk kop surat dan tanda tangan laporan</span>
+                            </div>
+                            <div class="card-body">
+                                <form id="settings-profile-form">
+                                    <div class="form-group mb-4">
+                                        <label for="settings-principal-name">Nama Kepala Sekolah <span class="text-danger">*</span></label>
+                                        <input type="text" id="settings-principal-name" class="form-control" placeholder="Contoh: Dr. H. Budi Santoso, M.Pd." required>
+                                    </div>
+                                    <div class="form-group mb-4">
+                                        <label for="settings-principal-nip">NIP / NIPY <span class="text-danger">*</span></label>
+                                        <input type="text" id="settings-principal-nip" class="form-control" placeholder="Contoh: 197508122002121003" required>
+                                    </div>
+                                    <div class="form-group mb-4">
+                                        <label for="settings-school-name">Nama Sekolah</label>
+                                        <input type="text" id="settings-school-name" class="form-control" value="SMP Tunas Hidup Harapan Kita" disabled>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="ph-bold ph-floppy-disk"></i> Simpan Profil
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        
+                        <!-- Col 2: Sistem / Data Management -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Manajemen Data & Database</h3>
+                                <span class="card-subtitle">Cadangkan, pulihkan, atau muat ulang basis data simulasi</span>
+                            </div>
+                            <div class="card-body">
+                                
+                                <!-- Seed Mock Data -->
+                                <div class="settings-action-block mb-6">
+                                    <div class="block-info">
+                                        <h5>Simulasi Data Awal</h5>
+                                        <p>Muat otomatis data 5 guru dan beberapa riwayat pengisian evaluasi untuk mendemonstrasikan antarmuka secara instan.</p>
+                                    </div>
+                                    <button class="btn btn-primary-outline btn-full-width" id="btn-seed-data">
+                                        <i class="ph-bold ph-database"></i> Muat Data Contoh (Seed)
+                                    </button>
+                                </div>
+                                
+                                <!-- Import / Export Backup -->
+                                <div class="settings-action-block mb-6">
+                                    <div class="block-info">
+                                        <h5>Ekspor & Impor Cadangan</h5>
+                                        <p>Unduh seluruh data guru beserta riwayat penilai dalam file JSON tunggal, atau unggah cadangan eksternal.</p>
+                                    </div>
+                                    <div class="flex-buttons-row">
+                                        <button class="btn btn-secondary btn-flex" id="btn-export-db">
+                                            <i class="ph-bold ph-download-simple"></i> Ekspor JSON
+                                        </button>
+                                        <button class="btn btn-secondary btn-flex" onclick="document.getElementById('import-file-input').click()">
+                                            <i class="ph-bold ph-upload-simple"></i> Impor JSON
+                                        </button>
+                                        <input type="file" id="import-file-input" class="d-none" accept=".json">
+                                    </div>
+                                </div>
+                                
+                                <!-- Clear Data -->
+                                <div class="settings-action-block">
+                                    <div class="block-info">
+                                        <h5>Kosongkan Seluruh Data</h5>
+                                        <p class="text-danger">Aksi ini tidak dapat dibatalkan. Seluruh guru, nilai, dan pengaturan profil penilai akan terhapus permanen.</p>
+                                    </div>
+                                    <button class="btn btn-danger" id="btn-clear-db">
+                                        <i class="ph-bold ph-trash"></i> Hapus Semua Data
+                                    </button>
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL 1: ADD/EDIT TEACHER -->
+    <div class="modal-overlay" id="teacher-modal">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 id="teacher-modal-title">Tambah Guru Baru</h3>
+                <button class="modal-close-btn" id="teacher-modal-close">
+                    <i class="ph-bold ph-x"></i>
+                </button>
+            </div>
+            <form id="teacher-form">
+                <input type="hidden" id="teacher-id-field">
+                <div class="modal-body">
+                    <div class="form-group mb-4">
+                        <label for="teacher-name-field">Nama Lengkap Guru <span class="text-danger">*</span></label>
+                        <input type="text" id="teacher-name-field" class="form-control" placeholder="Contoh: Sri Wahyuni, S.Pd." required>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label for="teacher-nip-field">NIP / NUPTK <span class="text-danger">*</span></label>
+                        <input type="text" id="teacher-nip-field" class="form-control" placeholder="Contoh: 198205242009032005" required>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label for="teacher-subject-field">Mata Pelajaran yang Diampu <span class="text-danger">*</span></label>
+                        <input type="text" id="teacher-subject-field" class="form-control" placeholder="Contoh: Bahasa Indonesia" required>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label for="teacher-grade-field">Kelas Ajar / Binaan <span class="text-danger">*</span></label>
+                        <input type="text" id="teacher-grade-field" class="form-control" placeholder="Contoh: Kelas VII, VIII" required>
+                    </div>
+                    <div class="form-group mb-4">
+                        <label for="teacher-status-field">Status Kepegawaian <span class="text-danger">*</span></label>
+                        <select id="teacher-status-field" class="form-control" required>
+                            <option value="">-- Pilih Status --</option>
+                            <option value="PNS">PNS (Pegawai Negeri Sipil)</option>
+                            <option value="GTY">GTY (Guru Tetap Yayasan)</option>
+                            <option value="GTT">GTT (Guru Tidak Tetap)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="btn-teacher-cancel">Batal</button>
+                    <button type="submit" class="btn btn-primary" id="btn-teacher-save">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: FULL-PAGE REPORT MODAL (READY FOR A4 PRINT) -->
+    <div class="modal-overlay report-overlay-bg" id="report-modal">
+        <div class="report-modal-dialog">
+            <!-- Modal Header (Hidden when printing) -->
+            <div class="report-modal-header no-print">
+                <h3>Hasil Penilaian Lengkap</h3>
+                <div class="header-buttons">
+                    <button class="btn btn-primary" onclick="window.print()">
+                        <i class="ph-bold ph-printer"></i> Cetak Hasil (A4)
+                    </button>
+                    <button class="btn btn-secondary" id="btn-close-report">
+                        Tutup
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Printable Report Document Container -->
+            <div class="report-document" id="printable-report-area">
+                
+                <!-- Kop Surat Resmi -->
+                <div class="kop-surat">
+                    <div class="kop-logo">
+                        <img src="logo.jpg" alt="Logo SMP THHK" style="width: 72px; height: 72px; object-fit: contain;">
+                    </div>
+                    <div class="kop-details">
+                        <h2>YAYASAN TUNAS HIDUP HARAPAN KITA</h2>
+                        <h1>SMP TUNAS HIDUP HARAPAN KITA</h1>
+                        <p>NPSN: 20606040 | Terakreditasi A</p>
+                        <p class="kop-address">Jl. Raden Patah No. 12, Kel. Pasir Jaya, Kec. Jatiuwung, Kota Tangerang, Banten 15135</p>
+                        <p class="kop-contact">Telp: (021) 5901122 | Email: smp.thhk@gmail.com | Website: www.smp-thhk.sch.id</p>
+                    </div>
+                </div>
+                <div class="kop-border"></div>
+                
+                <h2 class="report-doc-title">LAPORAN PENILAIAN KINERJA GURU (PKG)</h2>
+                
+                <!-- Metadata Identitas (Guru & Penilai) -->
+                <div class="report-meta-section">
+                    <div class="meta-column">
+                        <h4>A. IDENTITAS GURU YANG DINILAI</h4>
+                        <table class="meta-table">
+                            <tr>
+                                <td>Nama Guru</td>
+                                <td>:</td>
+                                <td id="rep-teacher-name" class="fw-medium">-</td>
+                            </tr>
+                            <tr>
+                                <td>NIP / NUPTK</td>
+                                <td>:</td>
+                                <td id="rep-teacher-nip">-</td>
+                            </tr>
+                            <tr>
+                                <td>Mata Pelajaran</td>
+                                <td>:</td>
+                                <td id="rep-teacher-subject">-</td>
+                            </tr>
+                            <tr>
+                                <td>Mengajar di Kelas</td>
+                                <td>:</td>
+                                <td id="rep-teacher-grade">-</td>
+                            </tr>
+                            <tr>
+                                <td>Status Kepegawaian</td>
+                                <td>:</td>
+                                <td id="rep-teacher-status">-</td>
+                            </tr>
+                        </table>
+                    </div>
+                    
+                    <div class="meta-column">
+                        <h4>B. IDENTITAS PENILAI</h4>
+                        <table class="meta-table">
+                            <tr>
+                                <td>Nama Penilai</td>
+                                <td>:</td>
+                                <td id="rep-principal-name" class="fw-medium">-</td>
+                            </tr>
+                            <tr>
+                                <td>Jabatan</td>
+                                <td>:</td>
+                                <td>Kepala Sekolah</td>
+                            </tr>
+                            <tr>
+                                <td>NIP / NIPY</td>
+                                <td>:</td>
+                                <td id="rep-principal-nip">-</td>
+                            </tr>
+                            <tr>
+                                <td>Periode Penilaian</td>
+                                <td>:</td>
+                                <td id="rep-period" class="fw-medium">-</td>
+                            </tr>
+                            <tr>
+                                <td>Tanggal Penilaian</td>
+                                <td>:</td>
+                                <td id="rep-date">-</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Competency Assessment Table -->
+                <h4 class="section-title">C. RINCIAN CAPAIAN KOMPETENSI</h4>
+                <table class="report-data-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 5%">No</th>
+                            <th style="width: 35%">Kompetensi Guru & Indikator Penilaian</th>
+                            <th style="width: 10%">Skor (1-4)</th>
+                            <th style="width: 35%">Deskripsi Kriteria Terpenuhi</th>
+                            <th style="width: 15%">Capaian (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rep-indicators-body">
+                        <!-- Pedagogik Rows -->
+                        <!-- Kepribadian Rows -->
+                        <!-- Sosial Rows -->
+                        <!-- Profesional Rows -->
+                    </tbody>
+                </table>
+                
+                <!-- Radar Chart Visualizer & Summary Details -->
+                <div class="report-chart-section">
+                    <div class="chart-wrapper">
+                        <h4>D. VISUALISASI CAPAIAN KOMPETENSI (RADAR CHART)</h4>
+                        <div class="canvas-holder">
+                            <canvas id="chart-report-radar"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="summary-box">
+                        <h4>E. AKUMULASI DAN PREDIKAT KINERJA</h4>
+                        <div class="result-badge-container">
+                            <div class="score-display">
+                                <span class="score-title">Skor PKG Riil</span>
+                                <h2 id="rep-raw-score">0 / 56</h2>
+                            </div>
+                            <div class="score-display">
+                                <span class="score-title">Persentase Capaian</span>
+                                <h2 id="rep-percent-score">0.0%</h2>
+                            </div>
+                            <div class="score-display">
+                                <span class="score-title">Predikat Kinerja</span>
+                                <h1 id="rep-predicate">-</h1>
+                            </div>
+                        </div>
+                        
+                        <div class="recommendations-box">
+                            <strong>Rekomendasi Tindak Lanjut:</strong>
+                            <p id="rep-recommendations">-</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Signatures -->
+                <div class="signature-section">
+                    <div class="signature-block">
+                        <p>Guru yang Dinilai,</p>
+                        <div class="sig-space"></div>
+                        <p id="rep-sig-teacher-name" class="sig-name">-</p>
+                        <p id="rep-sig-teacher-nip" class="sig-nip">-</p>
+                    </div>
+                    <div class="signature-block">
+                        <p>Tangerang, <span id="rep-sig-date">-</span></p>
+                        <p>Penilai (Kepala Sekolah),</p>
+                        <div class="sig-space"></div>
+                        <p id="rep-sig-principal-name" class="sig-name">-</p>
+                        <p id="rep-sig-principal-nip" class="sig-nip">-</p>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container no-print"></div>
+
+    <!-- Custom Confirm Modal -->
+    <div class="modal-overlay" id="confirm-modal" style="z-index: 300;">
+        <div class="modal-dialog confirm-dialog" style="max-width: 380px;">
+            <div class="modal-body" style="text-align: center; padding: 32px 24px 20px 24px;">
+                <div class="confirm-icon-wrapper" id="confirm-icon-wrapper" style="width: 56px; height: 56px; border-radius: 50%; background-color: var(--status-warning-bg); color: var(--status-warning); display: inline-flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto;">
+                    <i class="ph-bold ph-warning" id="confirm-icon"></i>
+                </div>
+                <h3 id="confirm-modal-title" style="margin-top: 16px; font-size: 18px; font-weight: 700;">Konfirmasi</h3>
+                <p id="confirm-modal-message" class="text-muted" style="margin-top: 8px; font-size: 13px; line-height: 1.5;">Apakah Anda yakin?</p>
+            </div>
+            <div class="modal-footer" style="justify-content: center; gap: 12px; border-top: none; padding: 0 24px 24px 24px;">
+                <button type="button" class="btn btn-secondary" id="btn-confirm-cancel" style="min-width: 90px; padding: 8px 16px;">Batal</button>
+                <button type="button" class="btn btn-primary" id="btn-confirm-ok" style="min-width: 90px; padding: 8px 16px;">Ya</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Custom JS App Script -->
+    <script src="app.js"></script>
+</body>
+</html>
