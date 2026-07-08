@@ -3,6 +3,11 @@
  * Main Application Logic
  */
 
+// Supabase Client Initialization
+const supabaseUrl = "https://gxjhlixjusaqcbyfjkvx.supabase.co";
+const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd4amhsaXhqdXNhcWNieWZqa3Z4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODM0ODEyOTYsImV4cCI6MjA5OTA1NzI5Nn0.tCjipTqGjnJoR55wsnsjvhNhrOAROIHg3AhmjsJ7n_Q";
+const supabaseClient = (typeof supabase !== 'undefined') ? supabase.createClient(supabaseUrl, supabaseKey) : null;
+
 // Global Chart Instances
 let competencyBarChart = null;
 let predicateDoughnutChart = null;
@@ -264,6 +269,11 @@ const app = {
     // DATABASE MANAGEMENT
     // ==========================================================================
     loadDatabase() {
+        this.loadDatabaseLocal();
+        this.loadDatabaseSupabase();
+    },
+
+    loadDatabaseLocal() {
         try {
             const teachersData = localStorage.getItem("pkg_teachers");
             const evalsData = localStorage.getItem("pkg_evaluations");
@@ -274,7 +284,7 @@ const app = {
             } else {
                 // Auto-seed real teachers database on empty initialization
                 state.teachers = this.getDefaultTeachersList();
-                this.saveDatabase();
+                this.saveDatabaseLocalOnly();
             }
             if (evalsData) state.evaluations = JSON.parse(evalsData);
             if (settingsData) state.settings = JSON.parse(settingsData);
@@ -284,7 +294,190 @@ const app = {
         }
     },
 
+    async loadDatabaseSupabase() {
+        if (!supabaseClient) {
+            console.warn("Supabase client is not initialized.");
+            return;
+        }
+
+        try {
+            console.log("Memulai sinkronisasi data dari Supabase...");
+            
+            // 1. Fetch Teachers
+            const { data: teachers, error: teachersError } = await supabaseClient
+                .from('teachers')
+                .select('*');
+            
+            if (teachersError) throw teachersError;
+
+            // 2. Fetch Evaluations
+            const { data: evaluations, error: evalsError } = await supabaseClient
+                .from('evaluations')
+                .select('*');
+                
+            if (evalsError) throw evalsError;
+
+            // 3. Fetch Settings
+            const { data: settings, error: settingsError } = await supabaseClient
+                .from('settings')
+                .select('*')
+                .eq('id', 'global')
+                .single();
+                
+            if (settingsError && settingsError.code !== 'PGRST116') {
+                throw settingsError;
+            }
+
+            let hasChanges = false;
+            
+            if (teachers && teachers.length > 0) {
+                const parsedTeachers = teachers.map(t => ({
+                    id: t.id,
+                    name: t.name,
+                    nip: t.nip,
+                    subject: t.subject,
+                    grade: t.grade,
+                    status: t.status
+                }));
+                
+                if (JSON.stringify(state.teachers) !== JSON.stringify(parsedTeachers)) {
+                    state.teachers = parsedTeachers;
+                    hasChanges = true;
+                }
+            } else if (state.teachers.length > 0) {
+                console.log("Supabase kosong, mengunggah data lokal ke Supabase...");
+                await this.syncAllLocalToSupabase();
+                return;
+            }
+
+            if (evaluations) {
+                const parsedEvaluations = evaluations.map(e => ({
+                    id: e.id,
+                    teacherId: e.teacher_id,
+                    teacherName: e.teacher_name,
+                    period: e.period,
+                    semester: e.semester,
+                    scores: e.scores,
+                    rawScore: e.raw_score,
+                    maxScore: e.max_score,
+                    percentage: parseFloat(e.percentage),
+                    predicate: e.predicate,
+                    date: e.date
+                }));
+
+                // Sort by date descending to match local order expectations
+                parsedEvaluations.sort((a,b) => b.date.localeCompare(a.date));
+
+                if (JSON.stringify(state.evaluations) !== JSON.stringify(parsedEvaluations)) {
+                    state.evaluations = parsedEvaluations;
+                    hasChanges = true;
+                }
+            }
+
+            if (settings) {
+                const parsedSettings = {
+                    principalName: settings.principal_name,
+                    principalNip: settings.principal_nip
+                };
+
+                if (JSON.stringify(state.settings) !== JSON.stringify(parsedSettings)) {
+                    state.settings = parsedSettings;
+                    hasChanges = true;
+                }
+            } else {
+                await supabaseClient.from('settings').upsert({
+                    id: 'global',
+                    principal_name: state.settings.principalName,
+                    principal_nip: state.settings.principalNip
+                });
+            }
+
+            if (hasChanges) {
+                this.saveDatabaseLocalOnly();
+                
+                this.renderDashboard();
+                this.renderTeachersTable();
+                this.renderHistoryTable();
+                this.updateEvaluatedTeacherDropdown();
+                this.loadSettingsForm();
+                
+                this.showToast("Data disinkronkan dengan Supabase!", "success");
+            } else {
+                console.log("Data lokal sudah selaras dengan Supabase.");
+            }
+
+        } catch (error) {
+            console.error("Gagal sinkronisasi data dari Supabase:", error);
+            this.showToast("Gagal memuat data dari Supabase. Menggunakan data lokal (offline).", "warning");
+        }
+    },
+
+    async syncAllLocalToSupabase() {
+        if (!supabaseClient) return;
+        try {
+            console.log("Mengunggah seluruh database lokal ke Supabase...");
+            
+            // 1. Upload Teachers
+            if (state.teachers.length > 0) {
+                const teachersToUpload = state.teachers.map(t => ({
+                    id: t.id,
+                    name: t.name,
+                    nip: t.nip,
+                    subject: t.subject,
+                    grade: t.grade,
+                    status: t.status
+                }));
+                const { error: tErr } = await supabaseClient.from('teachers').upsert(teachersToUpload);
+                if (tErr) throw tErr;
+            }
+
+            // 2. Upload Evaluations
+            if (state.evaluations.length > 0) {
+                const evalsToUpload = state.evaluations.map(e => ({
+                    id: e.id,
+                    teacher_id: e.teacherId,
+                    teacher_name: e.teacherName,
+                    period: e.period,
+                    semester: e.semester,
+                    scores: e.scores,
+                    raw_score: e.rawScore,
+                    max_score: e.maxScore,
+                    percentage: e.percentage,
+                    predicate: e.predicate,
+                    date: e.date
+                }));
+                const { error: eErr } = await supabaseClient.from('evaluations').upsert(evalsToUpload);
+                if (eErr) throw eErr;
+            }
+
+            // 3. Upload Settings
+            const { error: sErr } = await supabaseClient.from('settings').upsert({
+                id: 'global',
+                principal_name: state.settings.principalName,
+                principal_nip: state.settings.principalNip
+            });
+            if (sErr) throw sErr;
+
+            this.showToast("Inisialisasi & sinkronisasi awal Supabase berhasil!", "success");
+        } catch (error) {
+            console.error("Gagal mengunggah data lokal ke Supabase:", error);
+            this.showToast("Gagal mengunggah data ke Supabase.", "error");
+        }
+    },
+
     saveDatabase() {
+        this.saveDatabaseLocalOnly();
+        // updates are pushed on a per-action basis, but we can do a settings sync here as a fallback
+        if (supabaseClient) {
+            supabaseClient.from('settings').upsert({
+                id: 'global',
+                principal_name: state.settings.principalName,
+                principal_nip: state.settings.principalNip
+            }).catch(err => console.error("Gagal sync settings ke Supabase:", err));
+        }
+    },
+
+    saveDatabaseLocalOnly() {
         try {
             localStorage.setItem("pkg_teachers", JSON.stringify(state.teachers));
             localStorage.setItem("pkg_evaluations", JSON.stringify(state.evaluations));
@@ -377,7 +570,10 @@ const app = {
         ];
 
         state.evaluations = mockEvaluations;
-        this.saveDatabase();
+        this.saveDatabaseLocalOnly();
+        
+        // Overwrite Supabase with seeded data
+        this.syncAllLocalToSupabase();
         
         this.renderDashboard();
         this.renderTeachersTable();
@@ -395,7 +591,19 @@ const app = {
                 principalName: "Dr. H. Budi Santoso",
                 principalNip: "197508122002121003"
             };
-            this.saveDatabase();
+            this.saveDatabaseLocalOnly();
+            
+            // Delete all records in Supabase
+            if (supabaseClient) {
+                try {
+                    await supabaseClient.from('teachers').delete().neq('id', 'null');
+                    await supabaseClient.from('evaluations').delete().neq('id', 'null');
+                    await supabaseClient.from('settings').delete().eq('id', 'global');
+                    console.log("Supabase database cleared.");
+                } catch (err) {
+                    console.error("Gagal membersihkan data di Supabase:", err);
+                }
+            }
             
             this.renderDashboard();
             this.renderTeachersTable();
@@ -429,7 +637,11 @@ const app = {
                     state.evaluations = importedData.evaluations;
                     state.settings = importedData.settings;
                     
-                    app.saveDatabase();
+                    app.saveDatabaseLocalOnly();
+                    
+                    // Sync the imported database to Supabase
+                    app.syncAllLocalToSupabase();
+                    
                     app.renderDashboard();
                     app.renderTeachersTable();
                     app.renderHistoryTable();
@@ -719,26 +931,50 @@ const app = {
             return;
         }
 
+        const targetId = id || "t_" + Date.now();
+        const teacherData = { id: targetId, name, nip, subject, grade, status };
+
         if (id) {
             // Edit existing teacher
             const index = state.teachers.findIndex(t => t.id === id);
             if (index !== -1) {
-                state.teachers[index] = { id, name, nip, subject, grade, status };
+                state.teachers[index] = teacherData;
                 
                 // Update historical evaluations teacher names too
                 state.evaluations.forEach(ev => {
                     if (ev.teacherId === id) {
                         ev.teacherName = name;
+                        
+                        // Push updated evaluation name to Supabase
+                        if (supabaseClient) {
+                            supabaseClient.from('evaluations')
+                                .update({ teacher_name: name })
+                                .eq('id', ev.id)
+                                .catch(err => console.error("Gagal sync nama guru di evaluasi ke Supabase:", err));
+                        }
                     }
                 });
             }
         } else {
             // Add new teacher
-            const newId = "t_" + Date.now();
-            state.teachers.push({ id: newId, name, nip, subject, grade, status });
+            state.teachers.push(teacherData);
         }
         
-        this.saveDatabase();
+        // Push teacher data to Supabase
+        if (supabaseClient) {
+            supabaseClient.from('teachers')
+                .upsert(teacherData)
+                .then(({ error }) => {
+                    if (error) {
+                        console.error("Gagal menyimpan data guru ke Supabase:", error);
+                        this.showToast("Gagal menyimpan data guru ke cloud (Supabase), tersimpan secara lokal.", "warning");
+                    } else {
+                        console.log("Data guru berhasil disinkronkan ke Supabase.");
+                    }
+                });
+        }
+
+        this.saveDatabaseLocalOnly();
         this.closeTeacherModal();
         this.renderTeachersTable();
         this.renderDashboard();
@@ -758,7 +994,24 @@ const app = {
             state.teachers = state.teachers.filter(t => t.id !== id);
             state.evaluations = state.evaluations.filter(ev => ev.teacherId !== id);
             
-            this.saveDatabase();
+            // Delete from Supabase
+            if (supabaseClient) {
+                supabaseClient.from('teachers')
+                    .delete()
+                    .eq('id', id)
+                    .then(({ error }) => {
+                        if (error) console.error("Gagal menghapus guru di Supabase:", error);
+                    });
+                
+                supabaseClient.from('evaluations')
+                    .delete()
+                    .eq('teacher_id', id)
+                    .then(({ error }) => {
+                        if (error) console.error("Gagal menghapus riwayat evaluasi guru di Supabase:", error);
+                    });
+            }
+
+            this.saveDatabaseLocalOnly();
             this.renderTeachersTable();
             this.renderHistoryTable();
             this.renderDashboard();
@@ -808,7 +1061,25 @@ const app = {
         state.settings.principalName = name;
         state.settings.principalNip = nip;
         
-        this.saveDatabase();
+        // Push settings to Supabase
+        if (supabaseClient) {
+            supabaseClient.from('settings')
+                .upsert({
+                    id: 'global',
+                    principal_name: name,
+                    principal_nip: nip
+                })
+                .then(({ error }) => {
+                    if (error) {
+                        console.error("Gagal menyimpan settings ke Supabase:", error);
+                        this.showToast("Gagal menyimpan pengaturan ke cloud (Supabase), tersimpan secara lokal.", "warning");
+                    } else {
+                        console.log("Pengaturan berhasil disinkronkan ke Supabase.");
+                    }
+                });
+        }
+
+        this.saveDatabaseLocalOnly();
         this.loadSettingsForm();
         this.showToast("Profil Kepala Sekolah berhasil disimpan.", "success");
     },
@@ -1044,7 +1315,33 @@ const app = {
             state.evaluations.push(newEval);
         }
 
-        this.saveDatabase();
+        // Push evaluation to Supabase
+        if (supabaseClient) {
+            supabaseClient.from('evaluations')
+                .upsert({
+                    id: newEval.id,
+                    teacher_id: newEval.teacherId,
+                    teacher_name: newEval.teacherName,
+                    period: newEval.period,
+                    semester: newEval.semester,
+                    scores: newEval.scores,
+                    raw_score: newEval.rawScore,
+                    max_score: newEval.maxScore,
+                    percentage: newEval.percentage,
+                    predicate: newEval.predicate,
+                    date: newEval.date
+                })
+                .then(({ error }) => {
+                    if (error) {
+                        console.error("Gagal menyimpan evaluasi ke Supabase:", error);
+                        this.showToast("Gagal menyimpan evaluasi ke cloud (Supabase), tersimpan secara lokal.", "warning");
+                    } else {
+                        console.log("Evaluasi berhasil disinkronkan ke Supabase.");
+                    }
+                });
+        }
+
+        this.saveDatabaseLocalOnly();
         this.renderDashboard();
         this.renderHistoryTable();
         
@@ -1126,7 +1423,18 @@ const app = {
     async deleteEvaluation(id) {
         if (await this.showConfirm("Hapus Penilaian", "Apakah Anda yakin ingin menghapus arsip penilaian ini? Aksi ini akan menghapus permanen data kinerja ini.", true)) {
             state.evaluations = state.evaluations.filter(ev => ev.id !== id);
-            this.saveDatabase();
+            
+            // Delete from Supabase
+            if (supabaseClient) {
+                supabaseClient.from('evaluations')
+                    .delete()
+                    .eq('id', id)
+                    .then(({ error }) => {
+                        if (error) console.error("Gagal menghapus evaluasi di Supabase:", error);
+                    });
+            }
+
+            this.saveDatabaseLocalOnly();
             this.renderHistoryTable();
             this.renderDashboard();
             this.showToast("Arsip penilaian berhasil dihapus.", "info");
